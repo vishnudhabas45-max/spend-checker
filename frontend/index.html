@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spend Checker | Personal Finance</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js for dashboard graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- AUTHENTICATION SECTION -->
+    <section id="auth-section" class="auth-section">
+        <div class="auth-card">
+
+            <div class="brand">
+                <div class="brand-icon">S</div>
+                <div>
+                    <h1>Spend Checker</h1>
+                    <p>Take control of your money.</p>
+                </div>
+            </div>
+
+            <div class="auth-heading">
+                <h2>Welcome Back</h2>
+                <p>Manage your spending smarter.</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" id="login-tab" class="auth-tab active">
+                    Login
+                </button>
+                <button type="button" id="register-tab" class="auth-tab">
+                    Register
+                </button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="login-form">
+
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Login to Account
+                </button>
+
+                <p id="login-message" class="message"></p>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="register-form" class="hidden">
+
+                <div class="form-group">
+                    <label for="register-username">Username</label>
+                    <input
+                        type="text"
+                        id="register-username"
+                        placeholder="Choose a username"
+                        autocomplete="username"
+                        minlength="3"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">Email Address</label>
+                    <input
+                        type="email"
+                        id="register-email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input
+                        type="password"
+                        id="register-password"
+                        placeholder="Create a password (minimum 8 characters)"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Create Account
+                </button>
+
+                <p id="register-message" class="message"></p>
+            </form>
+
+            <p class="auth-footer">
+                Your money. Your control. Your future.
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- MAIN APPLICATION SECTION -->
+    <section id="app-section" class="app-section hidden">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">S</div>
+                <div>
+                    <h2>Spend Checker</h2>
+                    <span>PERSONAL FINANCE</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-label">MENU</p>
+
+                <a href="#dashboard" class="nav-link active">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <a href="#transactions" class="nav-link">
+                    <span class="nav-icon">↔</span>
+                    Transactions
+                </a>
+
+                <a href="#analytics" class="nav-link">
+                    <span class="nav-icon">▥</span>
+                    Analytics
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-tip">
+                    <span>✦</span>
+                    <h3>Smart Spending</h3>
+                    <p>Small steps today create better financial habits tomorrow.</p>
+                </div>
+
+                <button type="button" id="logout-btn" class="logout-btn">
+                    <span>↪</span> Logout
+                </button>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+                <div>
+                    <p class="topbar-label">PERSONAL FINANCE</p>
+                    <h2 id="welcome-user">Welcome back!</h2>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        Account Active
+                    </div>
+
+                    <div class="profile-avatar" id="profile-avatar">
+                        U
+                    </div>
+                </div>
+            </header>
+
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="dashboard-section">
+
+                <div class="page-heading">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p>Here's an overview of your finances.</p>
+                    </div>
+
+                    <div class="date-display" id="current-date">
+                        Today
+                    </div>
+                </div>
+
+
+                <!-- SUMMARY CARDS -->
+                <div class="summary-grid">
+
+                    <div class="summary-card balance-card">
+                        <div class="summary-top">
+                            <span>Total Balance</span>
+                            <span class="summary-icon">₹</span>
+                        </div>
+                        <h2 id="total-balance">₹0.00</h2>
+                        <p>Your available balance</p>
+                    </div>
+
+                    <div class="summary-card income-card">
+                        <div class="summary-top">
+                            <span>Total Income</span>
+                            <span class="summary-icon">↗</span>
+                        </div>
+                        <h2 id="total-income">₹0.00</h2>
+                        <p>Money received</p>
+                    </div>
+
+                    <div class="summary-card expense-card">
+                        <div class="summary-top">
+                            <span>Total Expenses</span>
+                            <span class="summary-icon">↘</span>
+                        </div>
+                        <h2 id="total-expenses">₹0.00</h2>
+                        <p>Money spent</p>
+                    </div>
+
+                    <div class="summary-card count-card">
+                        <div class="summary-top">
+                            <span>Transactions</span>
+                            <span class="summary-icon">▤</span>
+                        </div>
+                        <h2 id="transaction-count">0</h2>
+                        <p>Total recorded transactions</p>
+                    </div>
+
+                </div>
+
+
+                <!-- ADD TRANSACTION -->
+                <div class="content-card transaction-form-card">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Add Transaction</h2>
+                            <p>Record your income or expenses.</p>
+                        </div>
+                        <span class="section-icon">＋</span>
+                    </div>
+
+                    <form id="transaction-form">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="transaction-title">Transaction Name</label>
+                                <input
+                                    type="text"
+                                    id="transaction-title"
+                                    placeholder="e.g. Grocery shopping"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="transaction-amount">Amount (₹)</label>
+                                <input
+                                    type="number"
+                                    id="transaction-amount"
+                                    placeholder="Enter amount"
+                                    min="0.01"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="transaction-type">Transaction Type</label>
+                                <select id="transaction-type" required>
+                                    <option value="expense">Expense</option>
+                                    <option value="income">Income</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="transaction-category">Category</label>
+                                <select id="transaction-category" required>
+                                    <option value="Food">Food</option>
+                                    <option value="Transport">Transport</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Bills">Bills</option>
+                                    <option value="Health">Health</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Salary">Salary</option>
+                                    <option value="Pocket Money">Pocket Money</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="transaction-date">Date</label>
+                                <input
+                                    type="date"
+                                    id="transaction-date"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="transaction-description">Description</label>
+                                <input
+                                    type="text"
+                                    id="transaction-description"
+                                    placeholder="Optional description"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn add-btn">
+                                + Add Transaction
+                            </button>
+                            <p id="transaction-message" class="message"></p>
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- ANALYTICS AND CHARTS -->
+                <section id="analytics" class="analytics-section">
+
+                    <div class="section-heading analytics-heading">
+                        <div>
+                            <h2>Financial Analytics</h2>
+                            <p>Understand where your money goes.</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-grid">
+
+                        <!-- EXPENSE CATEGORY CHART -->
+                        <div class="content-card chart-card">
+                            <div class="chart-heading">
+                                <div>
+                                    <h3>Expense Breakdown</h3>
+                                    <p>Spending by category</p>
+                                </div>
+                                <span class="chart-badge">Categories</span>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="category-chart"></canvas>
+                                <div id="category-chart-empty" class="chart-empty">
+                                    Add expenses to see your breakdown.
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- INCOME VS EXPENSE CHART -->
+                        <div class="content-card chart-card">
+                            <div class="chart-heading">
+                                <div>
+                                    <h3>Income vs Expenses</h3>
+                                    <p>Monthly comparison</p>
+                                </div>
+                                <span class="chart-badge">Monthly</span>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="income-expense-chart"></canvas>
+                                <div id="income-expense-chart-empty" class="chart-empty">
+                                    Add transactions to see your comparison.
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- SPENDING TREND CHART -->
+                        <div class="content-card chart-card chart-wide">
+                            <div class="chart-heading">
+                                <div>
+                                    <h3>Spending Trends</h3>
+                                    <p>Track your expenses over time</p>
+                                </div>
+                                <span class="chart-badge">Trends</span>
+                            </div>
+
+                            <div class="chart-container trend-chart-container">
+                                <canvas id="spending-trend-chart"></canvas>
+                                <div id="spending-trend-chart-empty" class="chart-empty">
+                                    Add expenses to view your spending trends.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- RECENT TRANSACTIONS -->
+                <section id="transactions" class="content-card history-card">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Recent Transactions</h2>
+                            <p>Review and manage your transactions.</p>
+                        </div>
+
+                        <button type="button" id="refresh-btn" class="secondary-btn">
+                            ↻ Refresh
+                        </button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="transaction-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Category</th>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="transactions-table-body">
+                                <tr>
+                                    <td colspan="6" class="empty-table">
+                                        No transactions found.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </section>
+
+
+                <!-- FOOTER -->
+                <footer class="app-footer">
+                    <p>Spend Checker © 2026</p>
+                    <p>Manage wisely. Spend consciously.</p>
+                </footer>
+
+            </section>
+
+        </main>
+
+    </section>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="app.js"></script>
+
+</body>
+</html>
