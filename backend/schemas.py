@@ -1,52 +1,67 @@
+from datetime import date
+from typing import Optional, Literal
 
-from datetime import date as Date
-from typing import Literal
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
-# ==============================
-# USER SCHEMAS
-# ==============================
+# ==========================================
+# USER REGISTRATION
+# ==========================================
 
 class UserCreate(BaseModel):
     username: str = Field(min_length=3, max_length=50)
     password: str = Field(min_length=8, max_length=100)
 
 
-class UserLogin(BaseModel):
-    password: str
+# ==========================================
+# USER LOGIN
+# ==========================================
 
+class UserLogin(BaseModel):
+    username: str = Field(min_length=3, max_length=50)
+    password: str = Field(min_length=8, max_length=100)
+
+
+# ==========================================
+# USER RESPONSE
+# ==========================================
 
 class UserResponse(BaseModel):
     id: int
     username: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
-# ==============================
-# TRANSACTION SCHEMAS
-# ==============================
+# ==========================================
+# TRANSACTION CREATION
+# ==========================================
 
 class TransactionCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     amount: float = Field(gt=0)
     transaction_type: Literal["income", "expense"]
     category: str = Field(min_length=1, max_length=50)
-    date: Date
-    description: str | None = None
+    date: date
+    description: Optional[str] = None
 
+
+# ==========================================
+# TRANSACTION UPDATE
+# ==========================================
 
 class TransactionUpdate(BaseModel):
-    title: str | None = Field(default=None, min_length=1, max_length=100)
-    amount: float | None = Field(default=None, gt=0)
-    transaction_type: Literal["income", "expense"] | None = None
-    category: str | None = Field(default=None, min_length=1, max_length=50)
-    date: Date | None = None
-    description: str | None = None
+    title: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    amount: Optional[float] = Field(default=None, gt=0)
+    transaction_type: Optional[Literal["income", "expense"]] = None
+    category: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    date: Optional[date] = None
+    description: Optional[str] = None
 
+
+# ==========================================
+# TRANSACTION RESPONSE
+# ==========================================
 
 class TransactionResponse(BaseModel):
     id: int
@@ -54,20 +69,7 @@ class TransactionResponse(BaseModel):
     amount: float
     transaction_type: str
     category: str
-    date: Date
-    description: str | None
-    user_id: int
+    date: date
+    description: Optional[str] = None
 
-    class Config:
-        from_attributes = True
-
-
-# ==============================
-# DASHBOARD SCHEMA
-# ==============================
-
-class DashboardResponse(BaseModel):
-    total_income: float
-    total_expenses: float
-    balance: float
-    transaction_count: int
+    model_config = ConfigDict(from_attributes=True)
