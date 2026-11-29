@@ -1,3 +1,4 @@
+
 from datetime import date
 from typing import Optional, Literal
 
@@ -73,3 +74,14 @@ class TransactionResponse(BaseModel):
     description: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# ==========================================
+# DASHBOARD RESPONSE
+# ==========================================
+
+class DashboardResponse(BaseModel):
+    total_income: float
+    total_expenses: float
+    balance: float
+    transaction_count: int
