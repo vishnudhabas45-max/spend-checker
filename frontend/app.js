@@ -1,4 +1,3 @@
-
 const API_BASE = "https://spend-checker-backend.onrender.com";
 const TOKEN_KEY = "spend_checker_token";
 
@@ -82,6 +81,36 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 
+// AUTH FORM LABELS: USERNAME-BASED ACCOUNTS
+function configureUsernameFields() {
+    const registerEmail = getElement("register-email");
+    const loginEmail = getElement("login-email");
+
+    if (registerEmail) {
+        const emailField = registerEmail.closest(".form-group")
+            || registerEmail.parentElement;
+
+        if (emailField) {
+            emailField.style.display = "none";
+        }
+    }
+
+    if (loginEmail) {
+        loginEmail.type = "text";
+        loginEmail.placeholder = "Enter your username";
+        loginEmail.autocomplete = "username";
+
+        const label = document.querySelector('label[for="login-email"]');
+
+        if (label) {
+            label.textContent = "Username";
+        }
+    }
+}
+
+configureUsernameFields();
+
+
 // AUTHENTICATION TABS
 
 getElement("login-tab").addEventListener("click", () => {
@@ -107,7 +136,6 @@ getElement("register-form").addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const username = getElement("register-username").value.trim();
-    const email = getElement("register-email").value.trim();
     const password = getElement("register-password").value;
 
     try {
@@ -115,7 +143,6 @@ getElement("register-form").addEventListener("submit", async (event) => {
             method: "POST",
             body: JSON.stringify({
                 username,
-                email,
                 password
             })
         });
@@ -139,27 +166,20 @@ getElement("register-form").addEventListener("submit", async (event) => {
 getElement("login-form").addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const email = getElement("login-email").value.trim();
+    const username = getElement("login-username")
+        ? getElement("login-username").value.trim()
+        : getElement("login-email").value.trim();
+
     const password = getElement("login-password").value;
 
     try {
-        const formData = new URLSearchParams();
-        formData.append("username", email);
-        formData.append("password", password);
-
-        const response = await fetch(`${API_BASE}/login`, {
+        const data = await apiRequest("/login", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: formData
+            body: JSON.stringify({
+                username,
+                password
+            })
         });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Login failed.");
-        }
 
         localStorage.setItem(TOKEN_KEY, data.access_token);
 
@@ -429,6 +449,7 @@ function renderCategoryChart() {
         .filter(item => item.transaction_type === "expense")
         .forEach(item => {
             const category = item.category;
+
             categoryTotals[category] =
                 (categoryTotals[category] || 0) + Number(item.amount);
         });
@@ -520,6 +541,7 @@ function renderIncomeExpenseChart() {
 
     const labels = months.map(month => {
         const [year, monthNumber] = month.split("-");
+
         return new Date(Number(year), Number(monthNumber) - 1)
             .toLocaleDateString("en-IN", {
                 month: "short",

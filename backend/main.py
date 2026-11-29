@@ -136,19 +136,22 @@ def register_user(
     db: Session = Depends(get_db)
 ):
     existing_user = db.query(models.User).filter(
-        (models.User.email == user.email) |
-        (models.User.username == user.username)
+        models.User.username == user.username
     ).first()
 
     if existing_user:
         raise HTTPException(
             status_code=400,
-            detail="Username or email already registered"
+            detail="Username already registered"
         )
+
+    # Keep the existing database email column populated for compatibility.
+    # No real email address is collected or required from the user.
+    internal_email = f"{user.username.lower()}@users.spendchecker.local"
 
     new_user = models.User(
         username=user.username,
-        email=user.email,
+        email=internal_email,
         hashed_password=hash_password(user.password)
     )
 
@@ -177,7 +180,7 @@ def login_user(
     db: Session = Depends(get_db)
 ):
     existing_user = db.query(models.User).filter(
-        models.User.email == user.email
+        models.User.username == user.username
     ).first()
 
     if not existing_user or not verify_password(
@@ -186,7 +189,7 @@ def login_user(
     ):
         raise HTTPException(
             status_code=401,
-            detail="Invalid email or password"
+            detail="Invalid username or password"
         )
 
     access_token = create_access_token(
