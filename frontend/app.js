@@ -1,5 +1,5 @@
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = "https://spend-checker-backend.onrender.com";
 const TOKEN_KEY = "spend_checker_token";
 
 let transactions = [];
